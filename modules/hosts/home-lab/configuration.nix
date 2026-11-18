@@ -41,6 +41,7 @@
       self.nixosModules.home-assistant
       self.nixosModules.esphome
       self.nixosModules.redlib
+      self.nixosModules.rusty-dlp
       self.nixosModules.hermes
     ];
 
