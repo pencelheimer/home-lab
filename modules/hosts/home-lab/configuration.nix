@@ -43,7 +43,6 @@
       self.nixosModules.redlib
       self.nixosModules.rusty-dlp
       self.nixosModules.bloks
-      self.nixosModules.hermes
     ];
 
     settings.flake-path = "/srv/shared/flake";
