@@ -44,5 +44,26 @@
       clock24 = true;
     };
 
+    # Claude Code Remote Control (headless server mode) — runs as pencelheimer
+    # in the shared projects dir so its ~/.claude auth + project context apply.
+    # `claude remote-control` = server subcommand (no TTY needed). Requires a
+    # claude.ai subscription login (Remote Control does not work with API keys).
+    systemd.services.claude-remote-control = {
+      description = "Claude Code Remote Control (headless server)";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      serviceConfig = {
+        User = "pencelheimer";
+        Group = "users";
+        # Run via a login bash so claude picks up pencelheimer's real shell
+        # environment (PATH, aliases, tooling) from their profile.
+        Shell = "${pkgs.bash}/bin/bash";
+        WorkingDirectory = "/srv/shared/projects";
+        ExecStart = "${pkgs.bash}/bin/bash -lc 'exec claude remote-control --name projects'";
+        Restart = "on-failure";
+        RestartSec = "5";
+      };
+    };
   };
 }
