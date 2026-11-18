@@ -29,6 +29,10 @@
         config = {
           LISTEN_ADDR = "127.0.0.1:${toString config.settings.miniflux.port}";
           BASE_URL = "https://${config.settings.miniflux.domain}/";
+          # Allow fetching redlib feeds from the local container (127.0.0.1:8082).
+          # SSRF guard is disabled; acceptable for a single-user instance fetching
+          # only its own localhost services.
+          FETCHER_ALLOW_PRIVATE_NETWORKS = "1";
         };
       };
 
