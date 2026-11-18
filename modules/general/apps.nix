@@ -34,6 +34,11 @@
       }}"
     ];
 
+    # `sudo nixos-rebuild` runs as root on the pencelheimer-owned flake repo;
+    # trust it system-wide (/etc/gitconfig) or git fails the ownership guard.
+    programs.git.enable = true;
+    programs.git.config.safe.directory = [config.settings.flake-path];
+
     programs.neovim.enable = true;
     programs.neovim.defaultEditor = true;
 
