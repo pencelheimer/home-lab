@@ -48,6 +48,19 @@
         };
       };
 
+      # ntfy exits immediately if the database isn't reachable, and the upstream
+      # unit has no ordering on postgres, so it races it at boot and stays failed.
+      # postgresql.target is reached only after postgresql-setup (ensureUsers/
+      # ensureDatabases) has finished.
+      systemd.services.ntfy-sh = {
+        requires = [ "postgresql.target" ];
+        after = [ "postgresql.target" ];
+        serviceConfig = {
+          Restart = "on-failure";
+          RestartSec = 5;
+        };
+      };
+
       services.postgresql = {
         ensureDatabases = [ "ntfy-sh" ];
         ensureUsers = [
