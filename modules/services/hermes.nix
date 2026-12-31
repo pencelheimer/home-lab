@@ -21,22 +21,41 @@
         environmentFiles = config.settings.hermes.env-files;
         extraPackages = with pkgs; [playwright-mcp antigravity-cli];
         extraPlugins = [
-          (pkgs.fetchFromGitHub {
-            owner = "neerazz";
-            repo = "hermes-antigravity-oauth";
-            # must set pname so lib.getName() produces a stable name.
-            pname = "antigravity-oauth";
-            rev = "97b4b7d4dff3d5e4797693534c356d1142833e84";
-            hash = "sha256-osM+wgzvidoS4xqhlWuG+aEULj5c2Wr4rKdHtC591/A=";
+          (pkgs.applyPatches {
+            # Plain name (no version-like suffix) so lib.getName() stays
+            # "antigravity-oauth" and the plugin keeps its install path.
+            name = "antigravity-oauth";
+            src = pkgs.fetchFromGitHub {
+              owner = "neerazz";
+              repo = "hermes-antigravity-oauth";
+              rev = "97b4b7d4dff3d5e4797693534c356d1142833e84";
+              hash = "sha256-osM+wgzvidoS4xqhlWuG+aEULj5c2Wr4rKdHtC591/A=";
+            };
+            # Its 429 watchdog compared a monotonic start time with log mtimes,
+            # so it never ignored stale agy logs and one 429 kept failing later
+            # turns. Still unfixed upstream as of 2026-12-07 (e4d0752); drop
+            # when it is.
+            patches = [./hermes-antigravity-oauth-quota.patch];
           })
         ];
         settings.plugins.enabled = ["antigravity-oauth"];
 
+        # Gemini on the Google Antigravity plan, through the antigravity-oauth
+        # plugin (every call is the official `agy` CLI, using agy's own login in
+        # /var/lib/hermes/.gemini/antigravity-cli). Sign in once as the hermes
+        # user: `hermes-as auth add antigravity-oauth`. IDs are exact and
+        # account-specific: list them with `sudo -u hermes -H agy models`.
         settings.model = {
+          provider = "antigravity-oauth";
+          default = "gemini-4-neon-medium";
+        };
+
+        # Used when Gemini fails (agy signed out, plan limits, outage).
+        settings.fallback_model = {
           provider = "openrouter";
           # -0731 pinned snapshot: $0.08/$0.18 per M vs $0.14/$0.28 on the rolling
           # id (checked 2026-08-13), same 1M context
-          default = "deepseek/deepseek-v4-flash-0731";
+          model = "deepseek/deepseek-v4-flash-0731";
         };
 
         settings.auxiliary.vision = {

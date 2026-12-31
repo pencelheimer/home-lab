@@ -7,6 +7,7 @@
 
       inputs.copyparty.nixosModules.default
       inputs.hermes-agent.nixosModules.default
+      inputs.t3code-nix.nixosModules.default
     ];
   };
 
@@ -43,7 +44,8 @@
       self.nixosModules.esphome
       self.nixosModules.redlib
       self.nixosModules.rusty-dlp
-      self.nixosModules.bloks
+      self.nixosModules.hermes
+      self.nixosModules.t3code
     ];
 
     settings.flake-path = "/srv/shared/flake";
