@@ -19,6 +19,7 @@
             options = {
               passwordFile = lib.mkOption {
                 type = path;
+                apply = f: "${f}"; # copy to store, keeping the reference so GC can't remove it
                 description = "Path to file containing the user's password";
               };
             };
@@ -66,7 +67,7 @@
           rproxy = 1;                   # single ip in header
         };
 
-        accounts = lib.mapAttrs (_: acc: acc // { passwordFile = toString acc.passwordFile; }) config.settings.copyparty.accounts;
+        accounts = config.settings.copyparty.accounts;
         volumes = config.settings.copyparty.volumes;
       };
 

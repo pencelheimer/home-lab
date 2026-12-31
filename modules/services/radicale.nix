@@ -30,7 +30,7 @@
           };
           auth = {
             type = "htpasswd";
-            htpasswd_filename = toString config.settings.radicale.htpasswd-file;
+            htpasswd_filename = "${config.settings.radicale.htpasswd-file}"; # interpolation keeps the store reference, toString drops it
             htpasswd_encryption = "bcrypt";
           };
           storage = {
