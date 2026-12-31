@@ -8,6 +8,8 @@
 
     copyparty.url = "github:9001/copyparty";
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    # No nixpkgs follows: upstream asks not to (its builds are tested on its own pin).
+    t3code-nix.url = "github:boltflake/t3code-nix";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; }
